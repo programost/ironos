@@ -40,6 +40,7 @@ int  nline(int offset);
 
 void kprintf(const char *fmt, ...);
 void kclean(void);
+void putChar(char c);
 
 void setCursor(int offset);
 int  getCursor(void);
@@ -48,3 +49,5 @@ void setCharAtVideoMemoryColor(char character, int offset, unsigned char color);
 
 int  getRowFromOffset(int offset);
 int  getOffset(int col, int row);
+
+static void printWithAnsi(const char* s);

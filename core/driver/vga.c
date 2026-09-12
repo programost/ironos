@@ -67,7 +67,7 @@ int getOffset(int col, int row) {
     return 2 * (row * MAX_COLS + col);
 }
 
-static void putChar(char c) {
+void putChar(char c) {
     if (cursorOffset >= MAX_ROWS * MAX_COLS * 2)
         cursorOffset = scroll(cursorOffset);
 
@@ -98,6 +98,7 @@ static void putChar(char c) {
             cursorOffset += 2;
             break;
     }
+    setCursor(cursorOffset);
 }
 
 static void printStr(const char *s) {
@@ -201,15 +202,12 @@ void kprintf(const char *fmt, ...) {
     while (*p) {
         if (*p == '\033') {
             int consumed = handleAnsi(p);
-            if (consumed > 0) {
-                p += consumed;
-                continue;
-            }
+            if (consumed > 0) { p += consumed; continue; }
         }
         if (*p == '%') {
             p++;
             switch (*p) {
-                case 's': printStr(va_arg(ap, const char *)); break;
+                case 's': printWithAnsi(va_arg(ap, const char *)); break;
                 case 'd':
                 case 'i': printDec(va_arg(ap, int)); break;
                 case 'u': printUnsigned(va_arg(ap, unsigned int)); break;
@@ -238,4 +236,17 @@ void kclean(void) {
     setCursor(getOffset(0, 0));
     cursorOffset = 0;
     currentColor = BASE_COLOR;
+}
+
+static void printWithAnsi(const char *s) {
+    while (*s) {
+        if (*s == '\033') {
+            int consumed = handleAnsi(s);
+            if (consumed > 0) {
+                s += consumed;
+                continue;
+            }
+        }
+        putChar(*s++);
+    }
 }
