@@ -45,6 +45,14 @@ void outl(uint16_t port, uint32_t val) {
     __asm__ __volatile__ ( "outl %0, %w1" : : "a"(val), "Nd"(port) : "memory" );
 }
 
+void insw(uint16_t port, void* buf, uint32_t count) {
+    __asm__ __volatile__ ( "cld; rep insw" : : "d"(port), "D"(buf), "c"(count) : "memory" );
+}
+
+void outsw(uint16_t port, const void* buf, uint32_t count) {
+    __asm__ __volatile__ ( "cld; rep outsw" : : "d"(port), "S"(buf), "c"(count) : "memory" );
+}
+
 // Небольшая задержка (полезно при работе со старыми контроллерами вроде PIC)
 void io_wait(void) {
     outb(0x80, 0); // Порт 0x80 свободен для записи после POST

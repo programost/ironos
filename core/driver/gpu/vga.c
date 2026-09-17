@@ -1,5 +1,6 @@
 #include "inc/vga.h"
 #include "inc/asmfunc.h"
+#include "inc/serial.h"
 
 static unsigned char currentColor = BASE_COLOR;
 static int cursorOffset = 0;
@@ -70,6 +71,8 @@ int getOffset(int col, int row) {
 void putChar(char c) {
     if (cursorOffset >= MAX_ROWS * MAX_COLS * 2)
         cursorOffset = scroll(cursorOffset);
+
+    serial_putc(c);
 
     switch (c) {
         case '\n':

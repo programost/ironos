@@ -14,7 +14,7 @@ typedef struct {
     uint32_t base;
 } __attribute__((packed)) gdt_ptr_t;
 
-static gdt_entry_t gdt[3];
+static gdt_entry_t gdt[6];
 static gdt_ptr_t   gp;
 
 static void set_gate(int i, uint32_t base, uint32_t limit,
@@ -29,8 +29,10 @@ static void set_gate(int i, uint32_t base, uint32_t limit,
 
 void gdt_init(void) {
     set_gate(0, 0, 0,          0,    0);       /* null */
-    set_gate(1, 0, 0xFFFFF,    0x9A, 0xCF);    /* code: 0x08 */
-    set_gate(2, 0, 0xFFFFF,    0x92, 0xCF);    /* data: 0x10 */
+    set_gate(1, 0, 0xFFFFF,    0x9A, 0xCF);    /* kcode: 0x08 */
+    set_gate(2, 0, 0xFFFFF,    0x92, 0xCF);    /* kdata: 0x10 */
+    set_gate(3, 0, 0xFFFFF,    0xFA, 0xCF);    /* ucode: 0x18 */
+    set_gate(4, 0, 0xFFFFF,    0xF2, 0xCF);    /* udata: 0x20 */
 
     gp.limit = sizeof(gdt) - 1;
     gp.base  = (uint32_t)&gdt;
@@ -49,4 +51,8 @@ void gdt_init(void) {
         : "m"(gp)
         : "eax", "memory"
     );
+}
+
+void gdt_set_tss(uint32_t base, uint32_t limit) {
+    set_gate(5, base, limit, 0x89, 0x00);      /* avail 32-bit TSS: 0x28 */
 }
